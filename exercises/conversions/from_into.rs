@@ -40,10 +40,38 @@ impl Default for Person {
 // If while parsing the age, something goes wrong, then return the default of
 // Person Otherwise, then return an instantiated Person object with the results
 
-// I AM NOT DONE
-
 impl From<&str> for Person {
     fn from(s: &str) -> Person {
+        if s.is_empty() {
+            return Person::default();
+        }
+
+        let mut parts = s.split(',');
+        let name_part = parts.next().unwrap_or("").trim();
+        let age_part = parts.next().map(str::trim);
+
+        // If there are more segments after age, input is invalid.
+        if parts.next().is_some() {
+            return Person::default();
+        }
+
+        if name_part.is_empty() {
+            return Person::default();
+        }
+
+        let age_str = match age_part {
+            Some(part) if !part.is_empty() => part,
+            _ => return Person::default(),
+        };
+
+        if let Ok(age) = age_str.parse::<usize>() {
+            Person {
+                name: name_part.to_string(),
+                age,
+            }
+        } else {
+            Person::default()
+        }
     }
 }
 

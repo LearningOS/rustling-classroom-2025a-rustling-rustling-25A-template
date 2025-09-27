@@ -22,8 +22,6 @@
 // Execute `rustlings hint tests5` or use the `hint` watch subcommand for a
 // hint.
 
-// I AM NOT DONE
-
 /// # Safety
 ///
 /// The `address` must contain a mutable reference to a valid `u32` value.
@@ -32,7 +30,11 @@ unsafe fn modify_by_address(address: usize) {
     // code's behavior and the contract of this function. You may use the
     // comment of the test below as your format reference.
     unsafe {
-        todo!("Your code goes here")
+        // SAFETY: `address` is documented to come from a valid mutable
+        // pointer to a `u32`, so casting it back to `*mut u32` and writing to
+        // it keeps all invariants intact.
+        let ptr = address as *mut u32;
+        *ptr = 0xAABBCCDD;
     }
 }
 
