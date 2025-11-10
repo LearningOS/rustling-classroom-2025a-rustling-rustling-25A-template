@@ -40,10 +40,20 @@ impl Default for Person {
 // If while parsing the age, something goes wrong, then return the default of
 // Person Otherwise, then return an instantiated Person object with the results
 
-// I AM NOT DONE
-
+use std::str::FromStr;
 impl From<&str> for Person {
     fn from(s: &str) -> Person {
+        let words: Vec<&str>=s.split(',').collect();
+        let mut rtn = Person::default();
+        if words.len() < 2||words[0].len() ==0|| words.len() > 2  {
+            return rtn;
+        }
+        match u8::from_str(words[1]){
+            Ok(num) => rtn.age = num as usize,
+            Err(e) => return rtn,
+        }
+        rtn.name = words[0].to_string();
+        rtn
     }
 }
 

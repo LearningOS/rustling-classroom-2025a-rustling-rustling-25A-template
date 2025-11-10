@@ -3,7 +3,7 @@
 	This problem requires you to implement a basic interface for a binary tree
 */
 
-//I AM NOT DONE
+
 use std::cmp::Ordering;
 use std::fmt::Debug;
 
@@ -50,23 +50,56 @@ where
 
     // Insert a value into the BST
     fn insert(&mut self, value: T) {
-        //TODO
+       if let Some(ref mut root_node) = self.root {
+            root_node.insert(value);
+        } else {
+            // 根节点为空时直接创建新节点
+            self.root = Some(Box::new(TreeNode::new(value)));
+        }
     }
 
     // Search for a value in the BST
     fn search(&self, value: T) -> bool {
         //TODO
-        true
+        self.root.as_ref().map_or(false, |node| node.search(&value))
     }
 }
 
 impl<T> TreeNode<T>
 where
-    T: Ord,
+    T: Ord+PartialEq,
 {
     // Insert a node into the tree
     fn insert(&mut self, value: T) {
         //TODO
+        match self.value.cmp(&value) {
+            Ordering::Greater => {
+                // 插入到左子树
+                if let Some(ref mut left_child) = self.left {
+                    left_child.insert(value);
+                } else {
+                    self.left = Some(Box::new(TreeNode::new(value)));
+                }
+            }
+            Ordering::Less => {
+                // 插入到右子树
+                if let Some(ref mut right_child) = self.right {
+                    right_child.insert(value);
+                } else {
+                    self.right = Some(Box::new(TreeNode::new(value)));
+                }
+            }
+            Ordering::Equal => {
+                // 相等的值不插入（BST通常不存储重复值）
+            }
+        }
+    }
+    fn search(&self, value: &T) -> bool {
+        match self.value.cmp(value) {
+            Ordering::Equal => true,
+            Ordering::Greater => self.left.as_ref().map_or(false, |node| node.search(value)),
+            Ordering::Less => self.right.as_ref().map_or(false, |node| node.search(value)),
+        }
     }
 }
 
