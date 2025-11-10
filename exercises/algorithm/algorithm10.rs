@@ -2,7 +2,6 @@
 	graph
 	This problem requires you to implement a basic graph functio
 */
-// I AM NOT DONE
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -29,7 +28,24 @@ impl Graph for UndirectedGraph {
         &self.adjacency_table
     }
     fn add_edge(&mut self, edge: (&str, &str, i32)) {
-        //TODO
+        let (from, to, weight) = edge;
+        // 确保两个节点都存在于图中
+        self.add_node(from);
+        self.add_node(to);
+
+        let from_str = from.to_string();
+        let to_str = to.to_string();
+
+        // 无向图需要添加双向边
+        self.adjacency_table_mutable()
+            .get_mut(&from_str)
+            .unwrap()
+            .push((to_str.clone(), weight));
+        
+        self.adjacency_table_mutable()
+            .get_mut(&to_str)
+            .unwrap()
+            .push((from_str, weight));
     }
 }
 pub trait Graph {
@@ -37,8 +53,15 @@ pub trait Graph {
     fn adjacency_table_mutable(&mut self) -> &mut HashMap<String, Vec<(String, i32)>>;
     fn adjacency_table(&self) -> &HashMap<String, Vec<(String, i32)>>;
     fn add_node(&mut self, node: &str) -> bool {
-        //TODO
-		true
+        let node_str = node.to_string();
+        // 如果节点已存在，返回false
+        if self.adjacency_table().contains_key(&node_str) {
+            false
+        } else {
+            // 新增节点，邻接列表初始为空
+            self.adjacency_table_mutable().insert(node_str, Vec::new());
+            true
+        }
     }
     fn add_edge(&mut self, edge: (&str, &str, i32)) {
         //TODO

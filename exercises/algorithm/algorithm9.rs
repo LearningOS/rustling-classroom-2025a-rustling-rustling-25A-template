@@ -2,7 +2,7 @@
 	heap
 	This question requires you to implement a binary heap function
 */
-// I AM NOT DONE
+
 
 use std::cmp::Ord;
 use std::default::Default;
@@ -37,6 +37,24 @@ where
     }
 
     pub fn add(&mut self, value: T) {
+        self.count += 1;
+        // 确保有足够空间，索引从1开始
+        if self.count >= self.items.len() {
+            self.items.push(value);
+        } else {
+            self.items[self.count] = value;
+        }
+        // 上浮操作：将新元素放到正确位置
+        let mut current = self.count;
+        while current > 1 {
+            let parent = self.parent_idx(current);
+            if (self.comparator)(&self.items[current], &self.items[parent]) {
+                self.items.swap(current, parent);
+                current = parent;
+            } else {
+                break;
+            }
+        }
         //TODO
     }
 
@@ -57,8 +75,21 @@ where
     }
 
     fn smallest_child_idx(&self, idx: usize) -> usize {
-        //TODO
-		0
+       let left = self.left_child_idx(idx);
+        let right = self.right_child_idx(idx);
+        
+        // 检查右子节点是否存在
+        if right > self.count {
+            left
+        } else {
+            // 根据比较器选择符合条件的子节点
+            if (self.comparator)(&self.items[left], &self.items[right]) {
+                left
+            } else {
+                right
+            }
+        }
+    
     }
 }
 
@@ -84,8 +115,31 @@ where
     type Item = T;
 
     fn next(&mut self) -> Option<T> {
-        //TODO
-		None
+        if self.is_empty() {
+            return None;
+        }
+
+        // 取出堆顶元素
+        let top = std::mem::take(&mut self.items[1]);
+        // 将最后一个元素移到堆顶
+        if self.count > 1 {
+            self.items[1] = std::mem::take(&mut self.items[self.count]);
+        }
+        self.count -= 1;
+
+        // 下沉操作：维护堆特性
+        let mut current = 1;
+        while self.children_present(current) {
+            let child = self.smallest_child_idx(current);
+            if (self.comparator)(&self.items[child], &self.items[current]) {
+                self.items.swap(current, child);
+                current = child;
+            } else {
+                break;
+            }
+        }
+
+        Some(top)
     }
 }
 

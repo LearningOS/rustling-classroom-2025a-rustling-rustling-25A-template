@@ -31,7 +31,7 @@ enum ParsePersonError {
     ParseInt(ParseIntError),
 }
 
-// I AM NOT DONE
+
 
 // Steps:
 // 1. If the length of the provided string is 0, an error should be returned
@@ -52,6 +52,25 @@ enum ParsePersonError {
 impl FromStr for Person {
     type Err = ParsePersonError;
     fn from_str(s: &str) -> Result<Person, Self::Err> {
+        let words: Vec<&str>=s.split(',').collect();
+        let mut age:u8 = 0;
+         if s.len() == 0 {
+            return Err(ParsePersonError::Empty);
+        }
+        if words.len() < 2|| words.len() > 2  {
+            return Err(ParsePersonError::BadLen);
+        }
+        if words[0].len() ==0{
+            return Err(ParsePersonError::NoName);
+        }
+        match u8::from_str(words[1]){
+            Ok(num) => age = num,
+            Err(e) => return Err(ParsePersonError::ParseInt(e)),
+        }
+       Ok(Person{
+            name:words[0].to_string(),
+            age:age as usize
+       })
     }
 }
 

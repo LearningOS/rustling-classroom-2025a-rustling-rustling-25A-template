@@ -3,10 +3,23 @@
 	This problem requires you to implement a sorting algorithm
 	you can use bubble sorting, insertion sorting, heap sorting, etc.
 */
-// I AM NOT DONE
 
-fn sort<T>(array: &mut [T]){
+use std::ops::Deref;
+use std::fmt::Display;
+
+fn sort<T>(array: &mut [T])
+where T: Ord +Display+ std::fmt::Debug {
 	//TODO
+    let size = array.len();
+    println!("{size}");
+    for i in 1..size{
+        let mut j = i;
+        while j>0&&array[j-1]>array[j] {
+            array.swap(j, j-1);
+            j-=1;
+        }
+    }
+
 }
 #[cfg(test)]
 mod tests {

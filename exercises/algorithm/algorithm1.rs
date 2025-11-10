@@ -2,7 +2,7 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
+
 
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
@@ -35,7 +35,7 @@ impl<T> Default for LinkedList<T> {
     }
 }
 
-impl<T> LinkedList<T> {
+impl<T> LinkedList<T>{
     pub fn new() -> Self {
         Self {
             length: 0,
@@ -69,14 +69,35 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
+	pub fn merge(mut list_a:LinkedList<T>,mut list_b:LinkedList<T>) -> Self
+    where
+        T: Ord + Clone,
 	{
 		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+        let mut list = LinkedList::<T>::new();
+        let mut idx_list_a:i32 = 0;
+        let mut idx_list_b:i32 = 0;
+        while idx_list_a<list_a.length.try_into().unwrap()||idx_list_b<list_b.length.try_into().unwrap() {
+            let mut node_val = list_a.get(idx_list_a);
+            if node_val.is_none() {
+                node_val  = list_b.get(idx_list_b);
+                idx_list_b+=1;
+               
+            }else if let Some(val_b) =  list_b.get(idx_list_b){
+                let val_a= node_val.unwrap();
+                if val_a>val_b{
+                    node_val  = Some(val_b);
+                    idx_list_b+=1;
+                }else{
+                    idx_list_a+=1;
+                }
+            }else{
+                idx_list_a+=1;
+            };
+            let val= node_val.unwrap();
+            list.add((*val).clone());
         }
+        list
 	}
 }
 
@@ -94,7 +115,7 @@ where
 
 impl<T> Display for Node<T>
 where
-    T: Display,
+    T: Display ,
 {
     fn fmt(&self, f: &mut Formatter) -> fmt::Result {
         match self.next {
